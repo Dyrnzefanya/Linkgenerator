@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Invera — Bulk Link Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #b07d3a;
+      --gold-light: #d4a55a;
+      --gold-pale: #f5ead8;
+      --cream: #faf7f2;
+      --warm-white: #fffef9;
+      --text: #2c2418;
+      --text-muted: #8a7a65;
+      --border: #e8dcc8;
+      --shadow: 0 4px 32px rgba(80,50,10,0.08);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* === HEADER === */
+    header {
+      background: var(--warm-white);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { fill: white; width: 18px; height: 18px; }
+    .logo-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text);
+    }
+    .logo-text span { color: var(--gold); }
+    .header-badge {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--gold-pale);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    /* === MAIN LAYOUT === */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .page-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px;
+      font-weight: 300;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .page-title em { color: var(--gold); font-style: italic; }
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 36px;
+    }
+
+    /* === CARD === */
+    .card {
+      background: var(--warm-white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px; height: 18px;
+      background: var(--gold);
+      border-radius: 2px;
+    }
+
+    /* === FORM === */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--cream);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(176,125,58,0.12);
+    }
+    .input-prefix {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--cream);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-prefix:focus-within {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(176,125,58,0.12);
+    }
+    .prefix-label {
+      padding: 11px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--gold-pale);
+      border-right: 1.5px solid var(--border);
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .input-prefix input {
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      flex: 1;
+      background: transparent;
+    }
+    .input-prefix input:focus { box-shadow: none; }
+
+    textarea {
+      resize: vertical;
+      min-height: 130px;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* === BUTTONS === */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(176,125,58,0.3); }
+    .btn-secondary {
+      background: var(--gold-pale);
+      color: var(--gold);
+      border: 1.5px solid var(--border);
+    }
+    .btn-secondary:hover { background: #eddfc5; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1.5px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--cream); color: var(--text); }
+    .btn-danger {
+      background: #fff0f0;
+      color: #c0392b;
+      border: 1.5px solid #f5c6c6;
+    }
+    .btn-danger:hover { background: #ffe0e0; }
+    .btn-sm { padding: 7px 14px; font-size: 12px; border-radius: 8px; }
+
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+
+    /* === RESULTS TABLE === */
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .results-count {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .results-count strong { color: var(--text); font-weight: 500; }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 260px;
+    }
+    .search-box input {
+      padding-left: 36px;
+      font-size: 13px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px; height: 15px;
+      fill: none;
+      stroke: var(--text-muted);
+      stroke-width: 2;
+      pointer-events: none;
+    }
+
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead { background: var(--gold-pale); }
+    th {
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    td {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:hover td { background: #fdf8f0; }
+    .link-cell {
+      font-family: monospace;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      max-width: 320px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .link-cell a { color: var(--gold); text-decoration: none; }
+    .link-cell a:hover { text-decoration: underline; }
+    .cell-actions { display: flex; gap: 6px; }
+
+    /* === TOAST === */
+    #toast {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      background: var(--text);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast svg { flex-shrink: 0; }
+
+    /* === EMPTY STATE === */
+    .empty-state {
+      padding: 48px 20px;
+      text-align: center;
+    }
+    .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.3; }
+    .empty-state p { font-size: 14px; color: var(--text-muted); }
+
+    /* === TABS === */
+    .tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .tab {
+      padding: 10px 22px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+    .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* === BADGE === */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .badge-gold { background: var(--gold-pale); color: var(--gold); }
+
+    /* === WA BULK SECTION === */
+    .wa-preview {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      color: #15803d;
+      font-family: monospace;
+      min-height: 80px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+  </div>
+  <span class="logo-text">invera<span>wedding</span></span>
+  <span class="header-badge">Bulk Link Generator</span>
+</header>
+
+<div class="container">
+  <div class="page-title">Generator Link <em>Undangan</em></div>
+  <p class="page-subtitle">Buat ratusan link undangan digital sekaligus untuk para tamu.</p>
+
+  <!-- SETUP CARD -->
+  <div class="card">
+    <div class="card-title">1. Pengaturan Mempelai</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nama Slug Mempelai</label>
+        <div class="input-prefix">
+          <span class="prefix-label">inverawedding.web.id/</span>
+          <input type="text" id="slug" placeholder="michelle-robby-sangjit" />
+        </div>
+        <span class="hint">Slug pada URL undangan, tanpa spasi (gunakan tanda -)</span>
+      </div>
+      <div class="form-group">
+        <label>Preview URL</label>
+        <input type="text" id="preview-url" readonly placeholder="URL akan muncul di sini..." style="color:var(--gold); background: var(--gold-pale);" />
+      </div>
+    </div>
+  </div>
+
+  <!-- GUEST INPUT CARD -->
+  <div class="card">
+    <div class="card-title">2. Daftar Tamu</div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('manual')">✍️ Ketik Manual</div>
+      <div class="tab" onclick="switchTab('paste')">📋 Tempel dari Excel/Sheets</div>
+    </div>
+
+    <div class="tab-content active" id="tab-manual">
+      <div class="form-group">
+        <label>Nama Tamu (satu per baris)</label>
+        <textarea id="guest-list" placeholder="Dyrn&#10;Budi Santoso&#10;Keluarga Besar Wijaya&#10;Ibu Sari & Keluarga&#10;Ahmad Fauzi"></textarea>
+        <span class="hint">Masukkan satu nama tamu per baris. Baris kosong akan diabaikan.</span>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-paste">
+      <div class="form-group">
+        <label>Tempel dari Excel / Google Sheets</label>
+        <textarea id="guest-paste" placeholder="Copy kolom nama dari Excel atau Google Sheets lalu paste di sini.&#10;&#10;Contoh (kolom tunggal):&#10;Dyrn&#10;Budi Santoso&#10;..."></textarea>
+        <span class="hint">Salin kolom nama dari spreadsheet dan paste langsung di sini. Kolom lain akan diabaikan.</span>
+      </div>
+      <button class="btn btn-secondary" onclick="mergeFromPaste()">↑ Gabungkan ke Daftar</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="generateLinks()">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        Generate Semua Link
+      </button>
+      <button class="btn btn-ghost" onclick="clearAll()">Hapus Semua</button>
+    </div>
+  </div>
+
+  <!-- RESULTS CARD -->
+  <div class="card" id="results-card" style="display:none">
+    <div class="card-title">3. Hasil Link Undangan</div>
+
+    <div class="results-header">
+      <span class="results-count">Menampilkan <strong id="visible-count">0</strong> dari <strong id="total-count">0</strong> tamu</span>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search" placeholder="Cari nama tamu..." oninput="filterTable()" />
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="copyAllLinks()">📋 Copy Semua Link</button>
+        <button class="btn btn-secondary btn-sm" onclick="exportCSV()">⬇️ Export CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="showWAPanel()">💬 WhatsApp Blast</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nama Tamu</th>
+            <th>Link Undangan</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- WA BLAST CARD -->
+  <div class="card" id="wa-card" style="display:none">
+    <div class="card-title">4. WhatsApp Blast</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Template Pesan WA</label>
+        <textarea id="wa-template" rows="6" placeholder="Tulis template pesan...">Halo {nama}, 
+
+Kami dengan penuh sukacita mengundang Anda ke pernikahan kami 🎊
+
+Silakan klik link undangan pribadi Anda di bawah ini:
+{link}
+
+Kami sangat berharap kehadiran Anda. Terima kasih 🙏</textarea>
+        <span class="hint">Gunakan <strong>{nama}</strong> untuk nama tamu dan <strong>{link}</strong> untuk link undangan.</span>
+      </div>
+      <div class="form-group">
+        <label>Preview Pesan (Tamu Pertama)</label>
+        <div class="wa-preview" id="wa-preview">Preview akan muncul setelah link di-generate.</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="openAllWA()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.102.544 4.08 1.5 5.798L.057 23.43a.5.5 0 0 0 .614.614l5.63-1.443A11.94 11.94 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.895 0-3.67-.5-5.2-1.37l-.373-.214-3.872.993.993-3.874-.214-.373A9.944 9.944 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+        Buka Semua di WA (satu per satu)
+      </button>
+      <button class="btn btn-secondary" onclick="copyAllWAMessages()">📋 Copy Semua Pesan</button>
+    </div>
+    <p class="hint" style="margin-top:12px;">⚠️ Browser akan membuka tab WA untuk setiap tamu. Pastikan pop-up tidak diblokir.</p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">
+  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+  <span id="toast-msg">Berhasil!</span>
+</div>
+
+<script>
+  const BASE = 'https://inverawedding.web.id/';
+  let links = []; // { name, url }
+
+  // === SLUG PREVIEW ===
+  document.getElementById('slug').addEventListener('input', function() {
+    const slug = this.value.trim();
+    document.getElementById('preview-url').value = slug ? BASE + slug + '?to=NamaTamu' : '';
+    if (links.length) generateLinks();
+  });
+
+  // === TABS ===
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='manual')||(i===1&&tab==='paste')));
+    document.getElementById('tab-manual').classList.toggle('active', tab==='manual');
+    document.getElementById('tab-paste').classList.toggle('active', tab==='paste');
+  }
+
+  function mergeFromPaste() {
+    const raw = document.getElementById('guest-paste').value;
+    const names = raw.split('\n').map(l => l.split('\t')[0].trim()).filter(Boolean);
+    const existing = document.getElementById('guest-list').value.trim();
+    document.getElementById('guest-list').value = (existing ? existing + '\n' : '') + names.join('\n');
+    document.getElementById('guest-paste').value = '';
+    switchTab('manual');
+    toast('✅ ' + names.length + ' nama digabungkan ke daftar');
+  }
+
+  // === GENERATE ===
+  function generateLinks() {
+    const slug = document.getElementById('slug').value.trim();
+    if (!slug) { toast('⚠️ Isi slug mempelai terlebih dahulu', true); return; }
+
+    const raw = document.getElementById('guest-list').value;
+    const names = raw.split('\n').map(n => n.trim()).filter(Boolean);
+    if (!names.length) { toast('⚠️ Daftar tamu masih kosong', true); return; }
+
+    links = names.map(name => ({
+      name,
+      url: BASE + slug + '?to=' + encodeURIComponent(name)
+    }));
+
+    renderTable(links);
+    document.getElementById('results-card').style.display = 'block';
+    document.getElementById('results-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    updateWAPreview();
+    toast('✅ ' + links.length + ' link berhasil di-generate!');
+  }
+
+  function renderTable(data) {
+    const tbody = document.getElementById('table-body');
+    document.getElementById('total-count').textContent = links.length;
+    document.getElementById('visible-count').textContent = data.length;
+
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><p>Tidak ada tamu yang cocok.</p></div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = data.map((item, i) => `
+      <tr>
+        <td style="color:var(--text-muted);font-size:12px;">${i+1}</td>
+        <td style="font-weight:500;">${escHtml(item.name)}</td>
+        <td class="link-cell"><a href="${item.url}" target="_blank">${item.url}</a></td>
+        <td class="cell-actions">
+          <button class="btn btn-secondary btn-sm" onclick="copyLink('${escAttr(item.url)}')">Copy</button>
+          <a href="${item.url}" target="_blank" class="btn btn-ghost btn-sm">Buka</a>
+          <a href="https://wa.me/?text=${encodeURIComponent(buildWAMsg(item.name, item.url))}" target="_blank" class="btn btn-primary btn-sm">WA</a>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function filterTable() {
+    const q = document.getElementById('search').value.toLowerCase();
+    const filtered = links.filter(l => l.name.toLowerCase().includes(q));
+    renderTable(filtered);
+  }
+
+  // === COPY ===
+  function copyLink(url) {
+    navigator.clipboard.writeText(url).then(() => toast('📋 Link disalin!'));
+  }
+
+  function copyAllLinks() {
+    const text = links.map(l => l.name + '\t' + l.url).join('\n');
+    navigator.clipboard.writeText(text).then(() => toast('📋 Semua link disalin (' + links.length + ' link)'));
+  }
+
+  // === EXPORT CSV ===
+  function exportCSV() {
+    const slug = document.getElementById('slug').value.trim() || 'mempelai';
+    const rows = [['No','Nama Tamu','Link Undangan']];
+    links.forEach((l, i) => rows.push([i+1, l.name, l.url]));
+    const csv = rows.map(r => r.map(c => '"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'undangan-' + slug + '.csv';
+    a.click();
+    toast('⬇️ CSV berhasil diunduh');
+  }
+
+  // === WA BLAST ===
+  function showWAPanel() {
+    document.getElementById('wa-card').style.display = 'block';
+    document.getElementById('wa-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    updateWAPreview();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('wa-template').addEventListener('input', updateWAPreview);
+  });
+
+  function buildWAMsg(name, url) {
+    return document.getElementById('wa-template').value
+      .replace(/{nama}/g, name)
+      .replace(/{link}/g, url);
+  }
+
+  function updateWAPreview() {
+    if (!links.length) return;
+    document.getElementById('wa-preview').textContent = buildWAMsg(links[0].name, links[0].url);
+  }
+
+  function openAllWA() {
+    if (!links.length) { toast('⚠️ Generate link dulu', true); return; }
+    let i = 0;
+    function openNext() {
+      if (i >= links.length) return;
+      const msg = buildWAMsg(links[i].name, links[i].url);
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+      i++;
+      if (i < links.length) setTimeout(openNext, 800);
+    }
+    openNext();
+    toast('💬 Membuka WA untuk ' + links.length + ' tamu...');
+  }
+
+  function copyAllWAMessages() {
+    const all = links.map(l => '--- ' + l.name + ' ---\n' + buildWAMsg(l.name, l.url)).join('\n\n');
+    navigator.clipboard.writeText(all).then(() => toast('📋 Semua pesan WA disalin'));
+  }
+
+  // === CLEAR ===
+  function clearAll() {
+    if (!confirm('Hapus semua data tamu dan link?')) return;
+    document.getElementById('guest-list').value = '';
+    links = [];
+    document.getElementById('results-card').style.display = 'none';
+    document.getElementById('wa-card').style.display = 'none';
+    toast('🗑️ Data dihapus');
+  }
+
+  // === HELPERS ===
+  function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function escAttr(s) { return s.replace(/'/g,"\\'"); }
+
+  let toastTimer;
+  function toast(msg, isError=false) {
+    const el = document.getElementById('toast');
+    const msgEl = document.getElementById('toast-msg');
+    msgEl.textContent = msg;
+    el.style.background = isError ? '#c0392b' : 'var(--text)';
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>
