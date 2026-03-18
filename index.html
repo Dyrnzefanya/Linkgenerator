@@ -498,11 +498,20 @@ Kami sangat berharap kehadiran Anda. Terima kasih 🙏</textarea>
     <div class="actions">
       <button class="btn btn-primary" onclick="openAllWA()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.102.544 4.08 1.5 5.798L.057 23.43a.5.5 0 0 0 .614.614l5.63-1.443A11.94 11.94 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.895 0-3.67-.5-5.2-1.37l-.373-.214-3.872.993.993-3.874-.214-.373A9.944 9.944 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
-        Buka Semua di WA (satu per satu)
+        Buka Semua di WA (Android/PC)
       </button>
       <button class="btn btn-secondary" onclick="copyAllWAMessages()">📋 Copy Semua Pesan</button>
     </div>
-    <p class="hint" style="margin-top:12px;">⚠️ Browser akan membuka tab WA untuk setiap tamu. Pastikan pop-up tidak diblokir.</p>
+
+    <div style="margin-top:16px; background:#fff8e6; border:1.5px solid #fde68a; border-radius:10px; padding:14px 16px;">
+      <p style="font-size:13px; font-weight:500; color:#92400e; margin-bottom:6px;">📱 Pengguna iPhone / iOS</p>
+      <p style="font-size:12.5px; color:#78350f; line-height:1.7;">
+        Di iPhone, WA tidak bisa dibuka otomatis dari browser karena kebijakan iOS. 
+        Cara terbaik: gunakan tombol <strong>📲 WA</strong> atau <strong>Copy Pesan</strong> di setiap baris tamu, 
+        lalu paste langsung di chat WhatsApp yang dituju.<br>
+        Atau gunakan <strong>"Copy Semua Pesan"</strong> lalu kirim manual satu per satu.
+      </p>
+    </div>
   </div>
 </div>
 
@@ -577,9 +586,9 @@ Kami sangat berharap kehadiran Anda. Terima kasih 🙏</textarea>
         <td style="font-weight:500;">${escHtml(item.name)}</td>
         <td class="link-cell"><a href="${item.url}" target="_blank">${item.url}</a></td>
         <td class="cell-actions">
-          <button class="btn btn-secondary btn-sm" onclick="copyLink('${escAttr(item.url)}')">Copy</button>
-          <a href="${item.url}" target="_blank" class="btn btn-ghost btn-sm">Buka</a>
-          <a href="https://wa.me/?text=${encodeURIComponent(buildWAMsg(item.name, item.url))}" target="_blank" class="btn btn-primary btn-sm">WA</a>
+          <button class="btn btn-secondary btn-sm" onclick="copyLink('${escAttr(item.url)}')">Copy Link</button>
+          <button class="btn btn-ghost btn-sm" onclick="copyWAMsg('${escAttr(item.name)}','${escAttr(item.url)}')">Copy Pesan</button>
+          <button class="btn btn-primary btn-sm" onclick="openWA('${escAttr(item.name)}','${escAttr(item.url)}')">📲 WA</button>
         </td>
       </tr>
     `).join('');
@@ -637,15 +646,39 @@ Kami sangat berharap kehadiran Anda. Terima kasih 🙏</textarea>
     document.getElementById('wa-preview').textContent = buildWAMsg(links[0].name, links[0].url);
   }
 
+  // Deteksi iOS
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+  function openWA(name, url) {
+    const msg = buildWAMsg(name, url);
+    const encoded = encodeURIComponent(msg);
+    if (isIOS) {
+      // iOS: deep link langsung ke app, tidak lewat website
+      window.location.href = 'whatsapp://send?text=' + encoded;
+    } else {
+      window.open('https://wa.me/?text=' + encoded, '_blank');
+    }
+  }
+
+  function copyWAMsg(name, url) {
+    const msg = buildWAMsg(name, url);
+    navigator.clipboard.writeText(msg).then(() => toast('📋 Pesan untuk ' + name + ' disalin — paste di WA!'));
+  }
+
   function openAllWA() {
     if (!links.length) { toast('⚠️ Generate link dulu', true); return; }
+    if (isIOS) {
+      // Di iOS, buka satu per satu tidak bisa bulk — sarankan copy semua
+      toast('📱 iPhone terdeteksi! Gunakan "Copy Pesan" per tamu, lalu paste di WA.', true);
+      return;
+    }
     let i = 0;
     function openNext() {
       if (i >= links.length) return;
       const msg = buildWAMsg(links[i].name, links[i].url);
       window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
       i++;
-      if (i < links.length) setTimeout(openNext, 800);
+      if (i < links.length) setTimeout(openNext, 1000);
     }
     openNext();
     toast('💬 Membuka WA untuk ' + links.length + ' tamu...');
